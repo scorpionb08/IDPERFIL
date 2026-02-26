@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Encuesta Perfil Cognitivo</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; }
+  body {
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(135deg, #0f2027, #203a43, #2c5364);
+    min-height: 100vh;
+    color: white;
+    margin: 0;
+  }
+  .glass {
+    background: rgba(255,255,255,0.1);
+    backdrop-filter: blur(20px);
+    border-radius: 20px;
+    padding: 28px;
+    box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+    margin-bottom: 24px;
+  }
+  .hidden { display: none !important; }
+  .fade-in { animation: fadeIn 0.5s ease; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
+
+  /* Inputs */
+  input[type=text], input[type=password] {
+    width: 100%;
+    padding: 11px 14px;
+    border-radius: 10px;
+    border: 1px solid rgba(255,255,255,0.3);
+    background: rgba(255,255,255,0.12);
+    color: white;
+    font-size: 15px;
+    margin-bottom: 14px;
+    outline: none;
+  }
+  input[type=text]::placeholder, input[type=password]::placeholder { color: rgba(255,255,255,0.5); }
+  input[type=text]:focus, input[type=password]:focus {
+    border-color: rgba(255,255,255,0.6);
+    background: rgba(255,255,255,0.18);
+  }
+
+  /* Botones */
+  .btn-primary-custom {
+    width: 100%;
+    padding: 11px;
+    border-radius: 10px;
+    border: none;
+    background: white;
+    color: #203a43;
+    font-weight: 700;
+    font-size: 15px;
+    cursor: pointer;
+    transition: opacity 0.2s;
+  }
+  .btn-primary-custom:hover { opacity: 0.88; }
+  .btn-sm-outline {
+    padding: 7px 16px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,255,255,0.4);
+    background: transparent;
+    color: white;
+    font-size: 13px;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .btn-sm-outline:hover { background: rgba(255,255,255,0.15); }
+  .btn-success-custom {
+    width: 100%;
+    padding: 13px;
+    border-radius: 12px;
+    border: none;
+    background: #28a745;
+    color: white;
+    font-weight: 700;
+    font-size: 16px;
+    cursor: pointer;
+    margin-top: 16px;
+    transition: opacity 0.2s;
+  }
+  .btn-success-custom:hover { opacity: 0.88; }
+  .btn-danger-custom {
+    padding: 7px 16px;
+    border-radius: 8px;
+    border: 1px solid rgba(255,100,100,0.5);
+    background: transparent;
+    color: #ff8080;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .btn-danger-custom:hover { background: rgba(255,100,100,0.15); }
+
+  /* Encabezado dashboard */
+  .topbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 24px;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .topbar h2 { margin: 0; font-size: 1.5rem; }
+  .badge-session {
+    background: rgba(255,255,255,0.18);
+    border: 1px solid rgba(255,255,255,0.3);
+    border-radius: 30px;
+    padding: 5px 16px;
+    font-size: 13px;
+    font-weight: 600;
+  }
+
+  /* Usuario tabs */
+  .user-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 4px;
+  }
+  .user-card {
+    cursor: pointer;
+    padding: 10px 20px;
+    border-radius: 30px;
+    border: 1px solid rgba(255,255,255,0.25);
+    background: rgba(255,255,255,0.07);
+    font-size: 14px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .user-card:hover { background: rgba(255,255,255,0.15); }
+  .user-card.active { background: rgba(255,255,255,0.22); font-weight: 700; border-color: white; }
+  .user-count {
+    background: #ffc107;
+    color: #203a43;
+    border-radius: 20px;
+    padding: 1px 9px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  /* Intentos */
+  .attempt-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 12px;
+    padding: 13px 18px;
+    margin-bottom: 10px;
+    transition: background 0.2s;
+  }
+  .attempt-row:hover { background: rgba(255,255,255,0.11); }
+  .profile-pill {
+    background: white;
+    color: #203a43;
+    border-radius: 30px;
+    padding: 4px 14px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+
+  /* Detalle intento */
+  .scores-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 16px;
+  }
+  .score-box {
+    background: rgba(255,255,255,0.08);
+    border-radius: 12px;
+    padding: 14px 8px;
+    text-align: center;
+  }
+  .score-box .label { font-size: 12px; opacity: 0.7; margin-bottom: 4px; }
+  .score-box .value { font-size: 2rem; font-weight: 700; }
+
+  /* Preguntas */
+  .q-card {
+    background: rgba(255,255,255,0.05);
+    border-radius: 14px;
+    padding: 18px 20px;
+    margin-bottom: 12px;
+  }
+  .q-label { font-size: 14px; font-weight: 600; margin-bottom: 8px; }
+  .range-val { font-size: 13px; font-weight: 700; text-align: right; margin-bottom: 4px; }
+  input[type=range] { width: 100%; height: 6px; accent-color: white; }
+  .scale-hint { font-size: 11px; opacity: 0.6; margin-top: 4px; }
+
+  /* Modal */
+  .modal-bg {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.65);
+    z-index: 9999;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .modal-box {
+    background: linear-gradient(135deg, #1a3a4a, #2c5364);
+    border: 1px solid rgba(255,255,255,0.2);
+    border-radius: 20px;
+    padding: 28px;
+    width: 100%;
+    max-width: 420px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+  .modal-box h5 { margin: 0 0 20px 0; font-size: 1.1rem; }
+  .modal-actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px; }
+  .err { color: #ff8080; font-size: 13px; margin-top: 8px; min-height: 18px; }
+  .ok  { color: #80ffaa; font-size: 13px; margin-top: 8px; min-height: 18px; }
+
+  /* Info box */
+  .info-box {
+    background: rgba(0,0,0,0.2);
+    border: 1px solid rgba(255,255,255,0.12);
+    border-radius: 12px;
+    padding: 13px 16px;
+    font-size: 13px;
+    margin-bottom: 16px;
+  }
+
+  @media(max-width:600px){
+    .scores-grid { grid-template-columns: repeat(2,1fr); }
+  }
+</style>
+</head>
+<body>
+
+<!-- ========== PANTALLA LOGIN ========== -->
+<div id="screen-login" style="display:flex;align-items:center;justify-content:center;min-height:100vh;padding:20px;">
+  <div class="glass fade-in" style="width:100%;max-width:380px;">
+    <h3 style="text-align:center;margin-bottom:24px;">
+      <i class="bi bi-person-circle"></i> Iniciar Sesión
+    </h3>
+    <input type="text"     id="inp-user" placeholder="Nombre de usuario">
+    <input type="password" id="inp-pass" placeholder="Contraseña (ID)">
+    <button class="btn-primary-custom" onclick="doLogin()">Ingresar</button>
+    <div class="err" id="login-err"></div>
+  </div>
+</div>
+
+<!-- ========== DASHBOARD ========== -->
+<div id="screen-dashboard" class="hidden" style="padding:24px;max-width:900px;margin:0 auto;">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <h2><i class="bi bi-clipboard-data"></i> Encuesta de Perfil</h2>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <span class="badge-session" id="badge-session"></span>
+      <button class="btn-sm-outline" onclick="doLogout()">
+        <i class="bi bi-box-arrow-right"></i> Salir
+      </button>
+    </div>
+  </div>
+
+  <!-- ===== VISTA ADMIN ===== -->
+  <div id="view-admin" class="hidden">
+
+    <!-- Panel: Lista de usuarios -->
+    <div class="glass">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;flex-wrap:wrap;gap:10px;">
+        <h4 style="margin:0;"><i class="bi bi-people"></i> Usuarios</h4>
+        <button class="btn-sm-outline" onclick="openModalCrear()">
+          <i class="bi bi-person-plus"></i> Crear usuario
+        </button>
+      </div>
+      <div class="user-grid" id="user-grid"></div>
+      <div id="no-users-msg" class="hidden" style="opacity:0.6;font-size:14px;padding:10px 0;">
+        No hay usuarios aún. Crea uno con el botón de arriba.
+      </div>
+    </div>
+
+    <!-- Panel: Intentos del usuario seleccionado -->
+    <div id="panel-intentos" class="glass hidden">
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:18px;">
+        <h5 style="margin:0;">
+          <i class="bi bi-list-check"></i>
+          Intentos de <span id="lbl-user-sel" style="color:#ffc107;"></span>
+        </h5>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <label class="btn-sm-outline" style="cursor:pointer;display:inline-block;">
+            <i class="bi bi-upload"></i> Importar JSON
+            <input type="file" id="file-import" accept="application/json" style="display:none;" onchange="doImport(event)">
+          </label>
+          <button class="btn-danger-custom" onclick="doLimpiar()">
+            <i class="bi bi-trash"></i> Limpiar historial
+          </button>
+        </div>
+      </div>
+      <div id="lista-intentos"></div>
+    </div>
+
+    <!-- Panel: Detalle de un intento -->
+    <div id="panel-detalle" class="glass hidden fade-in">
+      <h5 style="margin-bottom:18px;"><i class="bi bi-bar-chart-line"></i> Detalle del intento</h5>
+      <div id="detalle-content"></div>
+      <canvas id="admin-chart" height="130" style="margin-top:12px;"></canvas>
+      <div style="margin-top:16px;">
+        <button class="btn-sm-outline" onclick="doExport()">
+          <i class="bi bi-download"></i> Exportar este intento (JSON)
+        </button>
+      </div>
+    </div>
+
+    <div class="ok" id="admin-ok"></div>
+    <div class="err" id="admin-err"></div>
+  </div>
+  <!-- ===== FIN VISTA ADMIN ===== -->
+
+  <!-- ===== VISTA USUARIO NORMAL ===== -->
+  <div id="view-user" class="hidden">
+    <div class="glass">
+      <div class="info-box">
+        <strong>Nota:</strong> La pregunta #1 es un ejemplo y <strong>no cuenta</strong> en el puntaje final.
+      </div>
+      <div id="questions-container"></div>
+      <button class="btn-success-custom" onclick="doSubmit()">
+        <i class="bi bi-send-check"></i> Finalizar Encuesta
+      </button>
+    </div>
+    <div id="done-msg" class="glass hidden fade-in" style="text-align:center;">
+      <h3><i class="bi bi-check-circle" style="color:#80ffaa;"></i> Encuesta enviada</h3>
+      <p style="margin:0;opacity:0.8;">Tus resultados fueron guardados. El administrador puede revisarlos.</p>
+    </div>
+  </div>
+
+</div>
+
+<!-- ========== MODAL CREAR USUARIO ========== -->
+<div id="modal-crear" class="modal-bg hidden">
+  <div class="modal-box">
+    <h5><i class="bi bi-person-plus"></i> Crear nuevo usuario</h5>
+    <input type="text"     id="m-nombre" placeholder="Nombre de usuario">
+    <input type="password" id="m-pass"   placeholder="Contraseña (ID)">
+    <div class="modal-actions">
+      <button class="btn-sm-outline" onclick="closeModalCrear()">Cancelar</button>
+      <button class="btn-primary-custom" style="width:auto;padding:9px 22px;" onclick="doCrearUsuario()">Crear</button>
+    </div>
+    <div class="err" id="modal-err"></div>
+  </div>
+</div>
+
+
+<script>
+/* ============================================================
+   CONSTANTES Y ESTADO
+============================================================ */
+const ADMIN_USER  = "admin";
+const ADMIN_PASS  = "admin123";
+const KEY_USERS   = "cpf_users";      // {nombre: pass, ...}
+const KEY_HIST    = "cpf_historial";  // {nombre: [attempt, ...], ...}
+
+// Usuarios base (no admin)
+const BASE_USERS = { daniel: "2222622", diego: "2222621" };
+
+let SESSION = null;        // {name, isAdmin}
+let SEL_USER = null;       // usuario seleccionado en admin
+let SEL_IDX  = null;       // índice de intento seleccionado
+let adminChart = null;
+
+/* ============================================================
+   STORAGE: USUARIOS
+============================================================ */
+function getUsers() {
+  // Fusiona base + extras guardados
+  let extras = {};
+  try { extras = JSON.parse(localStorage.getItem(KEY_USERS) || "{}"); } catch {}
+  return Object.assign({}, BASE_USERS, extras);
+}
+
+function saveUser(name, pass) {
+  let extras = {};
+  try { extras = JSON.parse(localStorage.getItem(KEY_USERS) || "{}"); } catch {}
+  extras[name] = pass;
+  localStorage.setItem(KEY_USERS, JSON.stringify(extras));
+}
+
+function userExists(name) {
+  if (name === ADMIN_USER) return true;
+  return name in getUsers();
+}
+
+/* ============================================================
+   STORAGE: HISTORIAL
+============================================================ */
+function getHist() {
+  let h = {};
+  try { h = JSON.parse(localStorage.getItem(KEY_HIST) || "{}"); } catch {}
+  return h;
+}
+
+function saveHist(h) {
+  localStorage.setItem(KEY_HIST, JSON.stringify(h));
+}
+
+function getAttempts(name) {
+  return getHist()[name] || [];
+}
+
+function pushAttempt(name, attempt) {
+  const h = getHist();
+  if (!h[name]) h[name] = [];
+  h[name].push(attempt);
+  saveHist(h);
+}
+
+/* ============================================================
+   ASEGURAR QUE USUARIOS BASE TENGAN ENTRADA EN HISTORIAL
+============================================================ */
+function ensureBaseUsersInHist() {
+  const h = getHist();
+  let changed = false;
+  const allUsers = getUsers();
+  for (const name in allUsers) {
+    if (!h[name]) { h[name] = []; changed = true; }
+  }
+  if (changed) saveHist(h);
+}
+
+/* ============================================================
+   LOGIN / LOGOUT
+============================================================ */
+function doLogin() {
+  const name = document.getElementById("inp-user").value.trim();
+  const pass = document.getElementById("inp-pass").value;
+  const errEl = document.getElementById("login-err");
+  errEl.innerText = "";
+
+  if (!name || !pass) { errEl.innerText = "Completa todos los campos."; return; }
+
+  // Verificar admin
+  if (name === ADMIN_USER) {
+    if (pass !== ADMIN_PASS) { errEl.innerText = "Contraseña incorrecta."; return; }
+    SESSION = { name: ADMIN_USER, isAdmin: true };
+  } else {
+    const users = getUsers();
+    if (!(name in users)) { errEl.innerText = "Usuario no encontrado."; return; }
+    if (users[name] !== pass) { errEl.innerText = "Contraseña incorrecta."; return; }
+    SESSION = { name, isAdmin: false };
+  }
+
+  document.getElementById("screen-login").classList.add("hidden");
+  document.getElementById("screen-dashboard").classList.remove("hidden");
+  document.getElementById("badge-session").innerText =
+    SESSION.isAdmin ? "👑 ADMIN" : "👤 " + SESSION.name;
+
+  if (SESSION.isAdmin) {
+    ensureBaseUsersInHist();
+    document.getElementById("view-admin").classList.remove("hidden");
+    document.getElementById("view-user").classList.add("hidden");
+    renderUsers();
+  } else {
+    document.getElementById("view-admin").classList.add("hidden");
+    document.getElementById("view-user").classList.remove("hidden");
+    document.getElementById("done-msg").classList.add("hidden");
+    renderQuestions();
+  }
+}
+
+function doLogout() { location.reload(); }
+
+/* ============================================================
+   ADMIN: RENDER USUARIOS
+============================================================ */
+function renderUsers() {
+  ensureBaseUsersInHist();
+  const h = getHist();
+  const names = Object.keys(h).sort();
+  const grid = document.getElementById("user-grid");
+  const noMsg = document.getElementById("no-users-msg");
+  grid.innerHTML = "";
+
+  if (names.length === 0) {
+    noMsg.classList.remove("hidden");
+    return;
+  }
+  noMsg.classList.add("hidden");
+
+  names.forEach(name => {
+    const count = (h[name] || []).length;
+    const div = document.createElement("div");
+    div.className = "user-card" + (name === SEL_USER ? " active" : "");
+    div.innerHTML =
+      `<i class="bi bi-person"></i> ${name}` +
+      `<span class="user-count">${count}</span>`;
+    div.onclick = () => selectUser(name);
+    grid.appendChild(div);
+  });
+}
+
+/* ============================================================
+   ADMIN: SELECCIONAR USUARIO
+============================================================ */
+function selectUser(name) {
+  SEL_USER = name;
+  SEL_IDX  = null;
+  document.getElementById("panel-detalle").classList.add("hidden");
+  renderUsers();
+  renderAttempts();
+}
+
+function renderAttempts() {
+  const panel = document.getElementById("panel-intentos");
+  const lista = document.getElementById("lista-intentos");
+  document.getElementById("lbl-user-sel").innerText = SEL_USER;
+  panel.classList.remove("hidden");
+  lista.innerHTML = "";
+
+  const attempts = getAttempts(SEL_USER);
+
+  if (attempts.length === 0) {
+    lista.innerHTML =
+      `<div style="text-align:center;opacity:0.6;padding:20px 0;">
+        <i class="bi bi-inbox" style="font-size:2rem;"></i><br>
+        Sin intentos aún. Puedes importar un JSON con el botón de arriba.
+      </div>`;
+    document.getElementById("panel-detalle").classList.add("hidden");
+    return;
+  }
+
+  attempts.forEach((a, idx) => {
+    const t = a.totals || {};
+    const fecha = new Date(a.createdAt).toLocaleString("es-CO", {
+      dateStyle: "medium", timeStyle: "short"
+    });
+    const row = document.createElement("div");
+    row.className = "attempt-row";
+    row.innerHTML =
+      `<div>
+        <div style="font-weight:700;">Prueba #${idx + 1}</div>
+        <div style="font-size:12px;opacity:0.65;">${fecha}</div>
+      </div>
+      <span class="profile-pill">${a.perfil?.nombre || "Sin perfil"}</span>
+      <div style="font-size:13px;opacity:0.75;">
+        A:${t.A||0} &nbsp; B:${t.B||0} &nbsp; C:${t.C||0} &nbsp; D:${t.D||0}
+      </div>
+      <button class="btn-sm-outline" onclick="verDetalle(${idx})">
+        <i class="bi bi-eye"></i> Ver
+      </button>`;
+    lista.appendChild(row);
+  });
+}
+
+/* ============================================================
+   ADMIN: VER DETALLE DE INTENTO
+============================================================ */
+function verDetalle(idx) {
+  SEL_IDX = idx;
+  const a = getAttempts(SEL_USER)[idx];
+  if (!a) return;
+  const t = a.totals || {};
+  const fecha = new Date(a.createdAt).toLocaleString("es-CO", {
+    dateStyle: "long", timeStyle: "short"
+  });
+
+  document.getElementById("detalle-content").innerHTML =
+    `<div class="scores-grid">
+      <div class="score-box"><div class="label">Clarificador (A)</div><div class="value">${t.A||0}</div></div>
+      <div class="score-box"><div class="label">Ideador (B)</div><div class="value">${t.B||0}</div></div>
+      <div class="score-box"><div class="label">Desarrollador (C)</div><div class="value">${t.C||0}</div></div>
+      <div class="score-box"><div class="label">Implementador (D)</div><div class="value">${t.D||0}</div></div>
+    </div>
+    <div class="info-box" style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px;">
+      <div>
+        <strong>Usuario:</strong> ${SEL_USER} &nbsp;·&nbsp;
+        <strong>Prueba #${idx + 1}</strong>
+      </div>
+      <div style="font-size:12px;opacity:0.7;">${fecha}</div>
+    </div>
+    <div style="text-align:center;margin-bottom:8px;">
+      <span class="profile-pill" style="font-size:1.1rem;padding:8px 24px;">
+        ${a.perfil?.nombre || "Sin perfil"}
+      </span>
+    </div>`;
+
+  if (adminChart) { adminChart.destroy(); adminChart = null; }
+  adminChart = new Chart(document.getElementById("admin-chart"), {
+    type: "radar",
+    data: {
+      labels: ["Clarificador","Ideador","Desarrollador","Implementador"],
+      datasets: [{
+        data: [t.A||0, t.B||0, t.C||0, t.D||0],
+        backgroundColor: "rgba(255,255,255,0.15)",
+        borderColor: "white",
+        pointBackgroundColor: "white"
+      }]
+    },
+    options: {
+      scales: { r: { ticks: { display:false }, grid: { color:"rgba(255,255,255,0.15)" } } },
+      plugins: { legend: { display:false } }
+    }
+  });
+
+  const panel = document.getElementById("panel-detalle");
+  panel.classList.remove("hidden");
+  setTimeout(() => panel.scrollIntoView({ behavior:"smooth", block:"start" }), 100);
+}
+
+/* ============================================================
+   ADMIN: EXPORTAR
+============================================================ */
+function doExport() {
+  if (SEL_USER === null || SEL_IDX === null) {
+    showAdminErr("Selecciona un intento primero."); return;
+  }
+  const a = getAttempts(SEL_USER)[SEL_IDX];
+  if (!a) { showAdminErr("Intento no encontrado."); return; }
+
+  const payload = {
+    exportedAt: new Date().toISOString(),
+    type: "cpf_resultado",
+    user: SEL_USER,
+    attemptNumber: SEL_IDX + 1,
+    attempt: a
+  };
+  const safe = SEL_USER.replace(/[^a-z0-9_-]/gi, "_");
+  downloadJSON(`resultado_${safe}_prueba_${SEL_IDX+1}.json`, payload);
+  showAdminOk("Exportado correctamente.");
+}
+
+/* ============================================================
+   ADMIN: IMPORTAR
+============================================================ */
+function doImport(ev) {
+  const file = ev.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const p = JSON.parse(reader.result);
+      if (p?.type !== "cpf_resultado" || !p?.user || !p?.attempt) {
+        showAdminErr("JSON inválido. Debe ser un export de este sistema."); return;
+      }
+      if (!p.attempt?.totals || !p.attempt?.perfil) {
+        showAdminErr("El JSON no contiene totals/perfil."); return;
+      }
+      pushAttempt(p.user, p.attempt);
+      SEL_USER = p.user;
+      SEL_IDX  = null;
+      showAdminOk(`Intento importado para: ${p.user}`);
+      ensureBaseUsersInHist();
+      renderUsers();
+      renderAttempts();
+    } catch {
+      showAdminErr("Archivo JSON corrupto.");
+    } finally {
+      ev.target.value = "";
+    }
+  };
+  reader.readAsText(file);
+}
+
+/* ============================================================
+   ADMIN: LIMPIAR
+============================================================ */
+function doLimpiar() {
+  if (!confirm("¿Borrar TODO el historial de este navegador?")) return;
+  localStorage.removeItem(KEY_HIST);
+  SEL_USER = null; SEL_IDX = null;
+  document.getElementById("panel-intentos").classList.add("hidden");
+  document.getElementById("panel-detalle").classList.add("hidden");
+  ensureBaseUsersInHist();
+  renderUsers();
+  showAdminOk("Historial eliminado.");
+}
+
+/* ============================================================
+   MODAL CREAR USUARIO
+============================================================ */
+function openModalCrear() {
+  document.getElementById("m-nombre").value = "";
+  document.getElementById("m-pass").value   = "";
+  document.getElementById("modal-err").innerText = "";
+  document.getElementById("modal-crear").classList.remove("hidden");
+}
+function closeModalCrear() {
+  document.getElementById("modal-crear").classList.add("hidden");
+}
+function doCrearUsuario() {
+  const name = document.getElementById("m-nombre").value.trim();
+  const pass = document.getElementById("m-pass").value.trim();
+  const errEl = document.getElementById("modal-err");
+  errEl.innerText = "";
+
+  if (!name || !pass) { errEl.innerText = "Completa nombre y contraseña."; return; }
+  if (name === ADMIN_USER) { errEl.innerText = "No puedes crear un administrador."; return; }
+  if (userExists(name)) { errEl.innerText = "Ese usuario ya existe."; return; }
+
+  saveUser(name, pass);
+  // Crear entrada vacía en historial
+  const h = getHist();
+  if (!h[name]) { h[name] = []; saveHist(h); }
+
+  closeModalCrear();
+  showAdminOk(`Usuario "${name}" creado.`);
+  renderUsers();
+}
+
+/* ============================================================
+   HELPERS ADMIN
+============================================================ */
+function showAdminOk(msg) {
+  const el = document.getElementById("admin-ok");
+  const er = document.getElementById("admin-err");
+  el.innerText = msg; er.innerText = "";
+  setTimeout(() => el.innerText = "", 4000);
+}
+function showAdminErr(msg) {
+  const el = document.getElementById("admin-err");
+  const ok = document.getElementById("admin-ok");
+  el.innerText = msg; ok.innerText = "";
+  setTimeout(() => el.innerText = "", 4000);
+}
+function downloadJSON(filename, obj) {
+  const blob = new Blob([JSON.stringify(obj, null, 2)], { type: "application/json" });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement("a");
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove();
+  URL.revokeObjectURL(url);
+}
+
+/* ============================================================
+   PREGUNTAS
+============================================================ */
+const PREGUNTAS = [
+  ["generalmente no me acerco a los problemas de forma creativa","C"],
+  ["me gusta probar y luego revisar mis ideas antes de generar la solucion o producto final","C"],
+  ["me gusta tomarme el tiempo para clarificar la naturaleza exacta del problema","A"],
+  ["disfruto de tomar los pasos necesario para poner mis ideas en accion","D"],
+  ["me gusta separar un problema amplio en partes para examinarlo desde todos los angulos","C"],
+  ["tengo dificultad en tener ideas inusuales para resolver un problema","B"],
+  ["me gusta identificar los hechos mas relevantes relativos al problema","A"],
+  ["no tengo el temperamento para tratar de aislar las causas especificas de un problema","A"],
+  ["disfruto al generar formas unicas de mirar un problema","B"],
+  ["me gusta generar todos los pros y contras de una solucion potencial","C"],
+  ["antes de implementar una solucion me gusta separarla en pasos","C"],
+  ["transformar ideas en accion no es lo que disfruto más","D"],
+  ["me gusta superar el criterio que puede usarse para identificar la mejor opcion o solucion","C"],
+  ["disfruto de pasar tiempo profundizando el analisis inicial del problema","B"],
+  ["por naturaleza no paso mucho tiempo emocionandome en definir el problema exacto a resolver","A"],
+  ["me gusta entender una situacion al mirar el panorama general","B"],
+  ["disfruto de trabajar en problemas mal definidos y novedosos","B"],
+  ["cuando trabajo en un problema me gusta encontrar la mejor forma de enunciarlo","A"],
+  ["disfruto de hacer que las cosas se concreten","D"],
+  ["me gusta enfocarme en enunciar un problema en forma precisa","A"],
+  ["disfruto de usar mi imaginacion para producir muchas ideas","B"],
+  ["me gusta enfocarme en la informacion clave de una situción desafiante","A"],
+  ["disfruto de tomarme el tiempo para perfeccionar una idea","C"],
+  ["me resulta dificil implementar mis ideas","D"],
+  ["disfruto de transformar ideas en bruto en soluciones concretas","D"],
+  ["no paso el tiempo en todas las cosas que necesito hacer para implementar una idea","D"],
+  ["realmente disfruto de implementar una idea","D"],
+  ["antes de avanzar me gusta tener una clara comprension del problema","A"],
+  ["me gusta trabajar con ideas unicas","B"],
+  ["disfruto de poner mis ideas en acción","D"],
+  ["me gusta explorar fortalezas y debilidades de una solucon potencial","C"],
+  ["disfruto de reunir información para identificar el origen de un problema particular","A"],
+  ["disfruto el analisis y el esfuerzo que lleva transformar un concepto preliminar en una idea factible","C"],
+  ["mi tendecia natural no es generar muchas ideas para los problemas","B"],
+  ["disfruto de usar metaforas y analogias para generar nuevas ideas para los problemas","B"],
+  ["encuentro que tengo poca paciencia para el esfuerzo que lleva pulir o refinar una idea","C"],
+  ["tiendo a buscar una solucion rapida y luego implementarla","D"]
+];
+
+function renderQuestions() {
+  const c = document.getElementById("questions-container");
+  c.innerHTML = "";
+  PREGUNTAS.forEach((p, i) => {
+    const isEx = i === 0;
+    const div = document.createElement("div");
+    div.className = "q-card";
+    div.innerHTML =
+      `<div class="q-label">
+        ${i+1}. ${p[0]}
+        ${isEx ? '<span style="background:#ffc107;color:#203a43;border-radius:20px;padding:2px 10px;font-size:11px;font-weight:700;margin-left:6px;">Ejemplo – no cuenta</span>' : ''}
+      </div>
+      <div class="range-val" id="rv${i}">5</div>
+      <input type="range" min="1" max="10" value="5" id="rng${i}"
+        oninput="document.getElementById('rv${i}').innerText=this.value">
+      <div class="scale-hint">1 = Nada identificado &nbsp;·&nbsp; 10 = Muy identificado</div>`;
+    c.appendChild(div);
+  });
+}
+
+/* ============================================================
+   ENVIAR ENCUESTA
+============================================================ */
+function convertir(v) {
+  if (v <= 2) return 1;
+  if (v <= 4) return 2;
+  if (v <= 6) return 3;
+  if (v <= 8) return 4;
+  return 5;
+}
+
+function calcularPerfil(t) {
+  const map = { A:"Clarificador", B:"Ideador", C:"Desarrollador", D:"Implementador" };
+  const mayor = Object.keys(t).reduce((a, b) => t[a] > t[b] ? a : b);
+  return { letra: mayor, nombre: map[mayor] };
+}
+
+function doSubmit() {
+  const totals = { A:0, B:0, C:0, D:0 };
+  PREGUNTAS.forEach((p, i) => {
+    if (i === 0) return; // ejemplo, no cuenta
+    const val = parseInt(document.getElementById("rng" + i).value);
+    totals[p[1]] += convertir(val);
+  });
+
+  const perfil = calcularPerfil(totals);
+  const attempt = {
+    createdAt: new Date().toISOString(),
+    user: SESSION.name,
+    totals,
+    perfil,
+    version: 1,
+    note: "Pregunta 1 (ejemplo) excluida del cálculo."
+  };
+
+  pushAttempt(SESSION.name, attempt);
+
+  // Ocultar encuesta, mostrar mensaje
+  document.getElementById("questions-container").parentElement.style.display = "none";
+  document.getElementById("done-msg").classList.remove("hidden");
+}
+</script>
+</body>
+</html>
